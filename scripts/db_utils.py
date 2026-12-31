@@ -5,7 +5,7 @@ def setup_song_index_db():
     import requests
     from dotenv import load_dotenv
 
-    load_dotenv()
+    load_dotenv(override=True)
     
     OWNER = os.environ.get("GIT_USERNAME")
     REPO = os.environ.get("GIT_WORK_REPO")
@@ -20,8 +20,8 @@ def setup_song_index_db():
         "X-GitHub-Api-Version": "2022-11-28",
     }
     payload = {
-        "ref": "main",
-        "inputs": {"source": "all"},
+        "ref": "master",
+        "inputs": {"source": 'madhwafestivals, dasasahitya'}
     }
 
     resp = requests.post(url, headers=headers, json=payload, timeout=15)
