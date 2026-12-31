@@ -100,6 +100,7 @@ if __name__ == '__main__':
     import pandas as pd
     import os
     from dotenv import load_dotenv
-    load_dotenv
+    
+    load_dotenv()
     print(os.environ.get("CLOUDFLARE_ACCOUNT_ID"))
     load_song_index()
