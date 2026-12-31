@@ -22,7 +22,7 @@ def load_madhwa_festivals_index(url: str) -> pd.DataFrame:
     result = result.iloc[:, 1].apply(pd.Series)
     result.columns = ["en_title", "song_lyrics_url"]
     result['trnslit_en_title_ind'] = False
-    result['kn_title'] = result['english_title'].apply(transliterate_en_to_kn)
+    result['kn_title'] = result['en_title'].apply(transliterate_en_to_kn)
     result['trnslit_kn_title_ind'] = True
     result['source'] = 'Madhwa Festivals'
     return result[['en_title', 'trnslit_en_title_ind', 'kn_title', 'trnslit_kn_title_ind', 'song_lyrics_url', 'source']]
@@ -47,6 +47,7 @@ def load_dasa_sahitya_index(url: str) -> pd.DataFrame:
     from bs4 import XMLParsedAsHTMLWarning, BeautifulSoup
     import warnings
     import requests
+    from tqdm import tqdm
 
     warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
@@ -57,7 +58,7 @@ def load_dasa_sahitya_index(url: str) -> pd.DataFrame:
     soup: BeautifulSoup = BeautifulSoup(response.content, "xml")
     for parts in soup.find_all("content:encoded"):
         song_list = BeautifulSoup(parts.get_text(), "html.parser")
-        for song in song_list.find_all("li"):
+        for song in tqdm(song_list.find_all("li")):
             english_title, kn_title, song_lyrics_url = "", "", ""
             trnslit_en_title_ind, trnslit_kn_title_ind = False, False
             anchors = song.find_all('a', string='Lyrics')

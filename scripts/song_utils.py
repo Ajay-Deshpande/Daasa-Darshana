@@ -60,7 +60,7 @@ def normalize_text(text: str, *, collapse_whitespace: bool = True) -> str:
     normalized = unicodedata.normalize("NFC", text)
     if collapse_whitespace:
         return " ".join(normalized.split())
-    return normalized.strip()
+    return normalized.strip().encode("utf-8")
 
 def get_lyrics_madhwa_festivals(url: str) -> dict:
     """Fetch Kannada and English lyrics from a Madhwa Festivals page.

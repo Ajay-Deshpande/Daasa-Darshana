@@ -1,3 +1,4 @@
 .env
 agentic_dev
 .vscode
+__pycache__
