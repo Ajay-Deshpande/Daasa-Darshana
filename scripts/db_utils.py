@@ -27,3 +27,6 @@ def setup_song_index_db():
     resp = requests.post(url, headers=headers, json=payload, timeout=15)
     resp.raise_for_status()
     print("Triggered workflow (HTTP 204).")
+
+if __name__ == "__main__":
+    setup_song_index_db()
