@@ -4,3 +4,4 @@ tqdm==4.70.2
 requests==2.34.2
 bs4==0.0.2
 lxml==6.2.1
+google-transliteration-api==1.0.3
