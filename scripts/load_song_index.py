@@ -1,3 +1,29 @@
+def load_madhwa_festivals_index(url: str) -> pd.DataFrame:
+    """
+    Load the Madhwa Festivals dasara-padagalu index table.
+
+    Args:
+        url: URL of the Madhwa Festival's index page.
+
+    Returns:
+        A six-column DataFrame with 
+            en_title, 
+            trnslit_en_title_ind (is the english title a transliteration of kannada title),  and 
+            kn_title, 
+            trnslit_kn_title_ind (is the kannada title a transliteration of english title), 
+            song_lyrics_url,
+            source
+    """
+    df: list[pd.DataFrame] = pd.read_html(url, header=0, extract_links="all")
+    result: pd.DataFrame = df[0]
+    result = result.iloc[:, 1].apply(pd.Series)
+    result.columns = ["en_title", "song_lyrics_url"]
+    result['trnslit_en_title_ind'] = False
+    result['kn_title'] = result['english_title'].apply(transliterate_en_to_kn)
+    result['trnslit_kn_title_ind'] = True
+    result['source'] = 'Madhwa Festivals'
+    return result[['en_title', 'trnslit_en_title_ind', 'kn_title', 'trnslit_kn_title_ind', 'song_lyrics_url', 'source']]
+
 def load_dasa_sahitya_index(url: str) -> pd.DataFrame:
     """
     Load the Dasasahitya.net RSS feed for dasara-padagalu lyrics.
@@ -56,9 +82,24 @@ def load_dasa_sahitya_index(url: str) -> pd.DataFrame:
     songs['source'] = 'Dasasahitya'
     return songs[['en_title', 'trnslit_en_title_ind', 'kn_title', 'trnslit_kn_title_ind', 'song_lyrics_url', 'source']]
 
+def load_song_index():
+    df = pd.DataFrame()
+    url = "https://dasasahitya.net/feed/"
+    temp = load_dasa_sahitya_index(url)
+    df = pd.concat([df, temp])
+    print(df.shape)
+    url = "https://madhwafestivals.com/2017/04/15/index-dasara-padagalu-lyrics/"
+    temp = load_madhwa_festivals_index(url)
+    df = pd.concat([df, temp])
+    print(df.shape)
+    print("Done!")
+    return "Success"
 
 if __name__ == '__main__':
-    from utils import transliterate_en_to_kn, transliterate_kn_to_optitrans, detect_lang
+    from scripts.song_utils import transliterate_en_to_kn, transliterate_kn_to_optitrans, detect_lang
     import pandas as pd
-    url = "https://dasasahitya.net/feed/"
-    load_dasa_sahitya_index(url)
+    import os
+    from dotenv import load_dotenv
+    load_dotenv
+    print(os.environ.get("CLOUDFLARE_ACCOUNT_ID"))
+    load_song_index()

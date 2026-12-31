@@ -2,36 +2,6 @@ import re
 from typing import Any
 import requests
 
-def setup_song_index_db():
-    """
-    """
-    import os
-    import requests
-    from dotenv import load_dotenv
-
-    load_dotenv()
-    
-    OWNER = os.environ.get("GIT_USERNAME")
-    REPO = os.environ.get("GIT_WORK_REPO")
-    WORKFLOW_FILE = os.environ.get("GIT_WORKFLOW_FILE")
-    TOKEN = os.environ.get("GIT_PAT_TOKEN")
-
-    url = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/{WORKFLOW_FILE}/dispatches"
-    
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {TOKEN}",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    payload = {
-        "ref": "main",
-        "inputs": {"source": "all"},
-    }
-
-    resp = requests.post(url, headers=headers, json=payload, timeout=15)
-    resp.raise_for_status()
-    print("Triggered workflow (HTTP 204).")
-
 def transliterate_kn_to_optitrans(text: str) -> str:
     """Transliterate Kannada text to OPTITRANS notation.
 
@@ -60,6 +30,7 @@ def transliterate_en_to_kn(text: str, max_suggestions: int = 1) -> str:
     from google.transliteration import transliterate_word as to_kn_transliterate
     return to_kn_transliterate(text, lang_code="kn", max_suggestions=max_suggestions)[0]
 
+
 def detect_lang(text: str) -> str:
     """Detect whether text contains Kannada script.
 
@@ -72,6 +43,7 @@ def detect_lang(text: str) -> str:
     
     kannada_re: re.Pattern[str] = re.compile(r"[\u0C80-\u0CFF]")
     return "kn" if kannada_re.search(text) else "en"
+
 
 def normalize_text(text: str, *, collapse_whitespace: bool = True) -> str:
     """Normalize text to NFC, optionally collapsing whitespace.
@@ -139,6 +111,7 @@ def get_lyrics_madhwa_festivals(url: str) -> dict:
 
     return result
 
+
 def get_lyrics_dasasahitya(url: str) -> dict:
     """Download an image, run Kannada OCR, and return normalized lyrics.
 
@@ -196,6 +169,7 @@ def get_lyrics_dasasahitya(url: str) -> dict:
         result['trnslit_kn_title_ind'] = True
 
     return result
+
 
 def get_lyrics_from_url(url: str) -> dict:
     """
