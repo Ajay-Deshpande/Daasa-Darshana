@@ -1,3 +1,6 @@
+from scripts.song_utils import transliterate_en_to_kn, transliterate_kn_to_optitrans, detect_lang
+import pandas as pd
+
 def load_madhwa_festivals_index(url: str) -> pd.DataFrame:
     """
     Load the Madhwa Festivals dasara-padagalu index table.
@@ -82,7 +85,7 @@ def load_dasa_sahitya_index(url: str) -> pd.DataFrame:
     songs['source'] = 'Dasasahitya'
     return songs[['en_title', 'trnslit_en_title_ind', 'kn_title', 'trnslit_kn_title_ind', 'song_lyrics_url', 'source']]
 
-def load_song_index():
+def load_song_index() -> str:
     df = pd.DataFrame()
     url = "https://dasasahitya.net/feed/"
     temp = load_dasa_sahitya_index(url)
@@ -96,8 +99,6 @@ def load_song_index():
     return "Success"
 
 if __name__ == '__main__':
-    from scripts.song_utils import transliterate_en_to_kn, transliterate_kn_to_optitrans, detect_lang
-    import pandas as pd
     import os
     from dotenv import load_dotenv
     
