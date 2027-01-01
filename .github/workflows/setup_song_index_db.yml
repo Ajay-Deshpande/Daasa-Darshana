@@ -28,5 +28,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_DB_TOKEN: ${{ secrets.CLOUDFLARE_DB_TOKEN }}
           SONG_DB: ${{ vars.SONG_DB }}
+          SONG_INDEX_TABLE: ${{ vars.SONG_INDEX_TABLE }}
           SCRAPE_SOURCE: ${{ inputs.web_source }}
         run: python -m scripts.load_song_index
