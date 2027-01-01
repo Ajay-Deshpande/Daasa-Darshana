@@ -95,8 +95,18 @@ def load_song_index() -> str:
     url = "https://madhwafestivals.com/2017/04/15/index-dasara-padagalu-lyrics/"
     temp = load_madhwa_festivals_index(url)
     df = pd.concat([df, temp])
-    print(df.shape)
-    print("Done!")
+
+    from ops_db_utils import insert_song_index_df_to_d1, get_or_create_database, query_d1
+
+    db = get_or_create_database(os.environ.get('SONG_DB'))
+    with open('data/sql/create_song_index.sql', 'r') as f:
+        query_d1(f.read())
+    try:
+        insert_song_index_df_to_d1(db, os.environ.get('SONG_INDEX_TABLE'), df)
+    except Exception as e:
+        print(f"Error occurred while inserting songs index: {e}")
+
+    print(df.shape[0], "songs loaded from Madhwa Festivals and Dasasahitya.net")
     return "Success"
 
 if __name__ == '__main__':
