@@ -100,7 +100,7 @@ def load_song_index() -> str:
 
     db = get_or_create_database(os.environ.get('SONG_DB'))
     with open('data/db_sql/schema_song_index_table.sql', 'r') as f:
-        query_d1(f.read())
+        query_d1(db, f.read())
     try:
         insert_records(db, os.environ.get('SONG_INDEX_TABLE'), df)
     except Exception as e:
