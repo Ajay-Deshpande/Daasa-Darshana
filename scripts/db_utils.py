@@ -38,8 +38,9 @@ def get_or_create_database(name: str) -> str:
     """Return existing D1 database UUID by name, or create it."""
     url = f"{API_BASE}/d1/database"
     headers = _headers()
-
+    print(f"Looking for {name} database")
     resp = requests.get(url, headers=headers, params={"name": name}, timeout=30)
+    print(resp.text)
     resp.raise_for_status()
     for db in resp.json().get("result") or []:
         if db.get("name") == name:
@@ -47,6 +48,7 @@ def get_or_create_database(name: str) -> str:
 
     resp = requests.post(url, headers=headers, json={"name": name}, timeout=30)
     resp.raise_for_status()
+    print(resp.text)
     data = resp.json()
     if not data.get("success"):
         raise RuntimeError(f"D1 create DB error: {data.get('errors')}")
