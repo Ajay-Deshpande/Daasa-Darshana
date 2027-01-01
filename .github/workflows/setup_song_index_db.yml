@@ -11,6 +11,7 @@ on:
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    environment: DaasaEnv
     steps:
       - uses: actions/checkout@v4
 
