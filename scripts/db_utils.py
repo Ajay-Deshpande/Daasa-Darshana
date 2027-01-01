@@ -27,6 +27,7 @@ def query_d1(db_id: str, sql: str, params: Sequence[Any] | None = None) -> dict[
     if params is not None:
         payload["params"] = list(params)
     resp = requests.post(url, headers=_headers(), json=payload, timeout=30)
+    print(resp.text)
     resp.raise_for_status()
     data = resp.json()
     if not data.get("success"):
