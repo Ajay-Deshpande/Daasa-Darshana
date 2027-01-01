@@ -5,7 +5,7 @@ def setup_song_index_db():
     import requests
     from dotenv import load_dotenv
 
-    load_dotenv()
+    load_dotenv(override=True)
     
     OWNER = os.environ.get("GIT_USERNAME")
     REPO = os.environ.get("GIT_WORK_REPO")
@@ -21,10 +21,11 @@ def setup_song_index_db():
     }
     payload = {
         "ref": "master",
-        "inputs": {"source": 'madhwafestivals, dasasahitya'}
+        "inputs": {"web_source": 'madhwafestivals, dasasahitya'}
     }
 
     resp = requests.post(url, headers=headers, json=payload, timeout=15)
+    print(resp.text)
     resp.raise_for_status()
     print("Triggered workflow (HTTP 204).")
 
