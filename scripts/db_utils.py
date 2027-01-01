@@ -27,8 +27,11 @@ def query_d1(db_id: str, sql: str, params: Sequence[Any] | None = None) -> dict[
     if params is not None:
         payload["params"] = list(params)
     resp = requests.post(url, headers=_headers(), json=payload, timeout=30)
-    print(resp.text)
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except Exception as e:
+        print(resp.text)
+        raise e
     data = resp.json()
     if not data.get("success"):
         raise RuntimeError(f"D1 error: {data.get('errors')}")
@@ -39,17 +42,22 @@ def get_or_create_database(name: str) -> str:
     """Return existing D1 database UUID by name, or create it."""
     url = f"{API_BASE}/d1/database"
     headers = _headers()
-    print(f"Looking for {name} database")
     resp = requests.get(url, headers=headers, params={"name": name}, timeout=30)
-    print(resp.text)
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except Exception as e:
+        print(resp.text)
+        raise e
     for db in resp.json().get("result") or []:
         if db.get("name") == name:
             return db["uuid"]
 
     resp = requests.post(url, headers=headers, json={"name": name}, timeout=30)
-    resp.raise_for_status()
-    print(resp.text)
+    try:
+        resp.raise_for_status()
+    except Exception as e:
+        print(resp.text)
+        raise e
     data = resp.json()
     if not data.get("success"):
         raise RuntimeError(f"D1 create DB error: {data.get('errors')}")
