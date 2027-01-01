@@ -102,8 +102,10 @@ def load_song_index() -> str:
     with open('data/db_sql/schema_song_index_table.sql', 'r') as f:
         query_d1(db, f.read())
     try:
+        import traceback
         insert_records(db, os.environ.get('SONG_INDEX_TABLE'), df)
     except Exception as e:
+        print(traceback.print_exc(), end='-'*6 + '\n')
         print(f"Error occurred while inserting songs index: {e}")
 
     print(df.shape[0], "songs loaded from Madhwa Festivals and Dasasahitya.net")
