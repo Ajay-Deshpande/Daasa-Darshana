@@ -113,6 +113,6 @@ if __name__ == '__main__':
     import os
     from dotenv import load_dotenv
     
-    load_dotenv()
-    print(os.environ.get("CLOUDFLARE_ACCOUNT_ID"))
+    load_dotenv(override=True)
+    print(os.environ.get("CLOUDFLARE_DB_TOKEN", "abcdefghijklmnopqr")[4:-4])
     load_song_index()
