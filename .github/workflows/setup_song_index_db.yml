@@ -26,6 +26,6 @@ jobs:
       - name: Run scraper
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_DB_TOKEN: ${{ secrets.CLOUDFLARE_DB_TOKEN }}
           SCRAPE_SOURCE: ${{ inputs.web_source }}
         run: python -m scripts.load_song_index
