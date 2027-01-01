@@ -99,7 +99,7 @@ def load_song_index() -> str:
     from scripts.db_utils import insert_records, get_or_create_database, query_d1
 
     db = get_or_create_database(os.environ.get('SONG_DB'))
-    with open('data/sql/create_song_index.sql', 'r') as f:
+    with open('data/db_sql/schema_song_index_table.sql', 'r') as f:
         query_d1(f.read())
     try:
         insert_records(db, os.environ.get('SONG_INDEX_TABLE'), df)
