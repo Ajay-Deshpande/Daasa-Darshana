@@ -27,7 +27,11 @@ def query_d1(db_id: str, sql: str, params: Sequence[Any] | None = None) -> dict[
     if params is not None:
         payload["params"] = list(params)
     resp = requests.post(url, headers=_headers(), json=payload, timeout=30)
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except Exception as e:
+        print(resp.text)
+        raise e
     data = resp.json()
     if not data.get("success"):
         raise RuntimeError(f"D1 error: {data.get('errors')}")
@@ -38,21 +42,28 @@ def get_or_create_database(name: str) -> str:
     """Return existing D1 database UUID by name, or create it."""
     url = f"{API_BASE}/d1/database"
     headers = _headers()
-
     resp = requests.get(url, headers=headers, params={"name": name}, timeout=30)
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except Exception as e:
+        print(resp.text)
+        raise e
     for db in resp.json().get("result") or []:
         if db.get("name") == name:
             return db["uuid"]
 
     resp = requests.post(url, headers=headers, json={"name": name}, timeout=30)
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except Exception as e:
+        print(resp.text)
+        raise e
     data = resp.json()
     if not data.get("success"):
         raise RuntimeError(f"D1 create DB error: {data.get('errors')}")
     return data["result"]["uuid"]
 
-def insert_records(db_id: str, table: str, data: pd.DataFrame | Sequence[Mapping[str, Any]], batch_size = 50) -> int:
+def insert_records(db_id: str, table: str, data: pd.DataFrame | Sequence[Mapping[str, Any]], batch_size = None) -> int:
     """Convert DataFrame/dicts to records, normalize text, and batch-insert into D1."""
     if isinstance(data, pd.DataFrame):
         if data.empty:
@@ -63,7 +74,8 @@ def insert_records(db_id: str, table: str, data: pd.DataFrame | Sequence[Mapping
 
     if not records:
         return 0
-
+    batch_size = min(100 // 6, batch_size if batch_size else 100 // 6)
+    
     cols = list(dict.fromkeys(k for row in records for k in row))
     quoted_cols = ", ".join(f'"{c}"' for c in cols)
     n_cols = len(cols)
