@@ -96,13 +96,13 @@ def load_song_index() -> str:
     temp = load_madhwa_festivals_index(url)
     df = pd.concat([df, temp])
 
-    from scripts.db_utils import insert_song_index_df_to_d1, get_or_create_database, query_d1
+    from scripts.db_utils import insert_records, get_or_create_database, query_d1
 
     db = get_or_create_database(os.environ.get('SONG_DB'))
     with open('data/sql/create_song_index.sql', 'r') as f:
         query_d1(f.read())
     try:
-        insert_song_index_df_to_d1(db, os.environ.get('SONG_INDEX_TABLE'), df)
+        insert_records(db, os.environ.get('SONG_INDEX_TABLE'), df)
     except Exception as e:
         print(f"Error occurred while inserting songs index: {e}")
 
